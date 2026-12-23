@@ -26,9 +26,10 @@
 5. [Image Layers & Build Cache](#-4-image-layers--build-cache)
 6. [Volumes & Persistent Data](#-5-volumes--persistent-data)
 7. [Docker Networking](#-6-docker-networking)
-8. [Container Management](#-7-basic-container-management)
-9. [Key Learnings](#-8-key-learnings)
-10. [Progress & Roadmap](#-9-progress--roadmap)
+8. [Container-to-Container HTTP](#-7-container-to-container-http)
+9. [Container Management](#-8-basic-container-management)
+10. [Key Learnings](#-9-key-learnings)
+11. [Progress & Roadmap](#-10-progress--roadmap)
 
 ---
 
@@ -99,7 +100,7 @@ flowchart LR
 
 ---
 
-## 🛠️ 3. Creating a Custom Docker Image
+## 🔨 3. Creating a Custom Docker Image
 
 I built a simple HTML website and packaged it with Nginx.
 
@@ -220,7 +221,90 @@ flowchart LR
 
 ---
 
-## 🔄 7. Basic Container Management
+## 📡 7. Container-to-Container HTTP
+
+`ping` proved the containers can reach each other. Next I tested whether the **application** actually answers, then built my own Python backend.
+
+### Inspect the network
+
+```powershell
+docker network inspect labnet
+```
+
+| Property | Value |
+|---|---|
+| Driver | `bridge` |
+| Subnet | `172.18.0.0/16` |
+| Gateway | `172.18.0.1` |
+| Nginx container IP | `172.18.0.2` |
+
+### Send an HTTP request to Nginx
+
+```powershell
+docker run --rm --network labnet curlimages/curl http://server
+```
+
+✅ Nginx returned its welcome HTML page.
+
+| Test | Protocol | What it proves |
+|---|---|---|
+| `ping` | ICMP | The container is reachable on the network |
+| `curl` | HTTP | The web service is running and responding |
+
+### Build a Python backend
+
+[`backend.py`](networking-lab/backend.py) is a basic Python HTTP server. It listens on port `5000` and answers GET requests with status `200`.
+
+**Dockerfile.backend**
+
+```dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+COPY backend.py .
+EXPOSE 5000
+CMD ["python", "backend.py"]
+```
+
+| Instruction | Purpose |
+|---|---|
+| `FROM` | Select a base image |
+| `WORKDIR` | Set the working directory |
+| `COPY` | Copy application code into the image |
+| `EXPOSE` | Document the listening port (does not publish it) |
+| `CMD` | Define the container's startup command |
+
+### Build, run and test it
+
+Run from the [`networking-lab/`](networking-lab/) folder:
+
+```powershell
+docker build -t mybackend:v1 -f Dockerfile.backend .
+docker run -d --name backend --network labnet mybackend:v1
+docker ps
+docker run --rm --network labnet curlimages/curl http://backend:5000
+```
+
+```text
+Hello! Backend container is working.
+```
+
+### Architecture
+
+```mermaid
+flowchart LR
+    subgraph labnet ["🔗 labnet (bridge network)"]
+        C["curl client<br/>(temporary)"] -->|"http://server"| N["Nginx<br/>name: server<br/>port 80"]
+        C -->|"http://backend:5000"| P["Python backend<br/>name: backend<br/>port 5000"]
+    end
+```
+
+> 💡 **Key takeaway:** Docker's internal DNS turns container names into IP addresses, so services on the same network can call each other over HTTP **without publishing ports to the host**.
+
+**Learned:** bridge networking · internal DNS · HTTP request and response · ICMP vs. HTTP checks · internal vs. published ports · building a backend image.
+
+---
+
+## 🔄 8. Basic Container Management
 
 | Action | Command |
 |---|---|
@@ -241,7 +325,7 @@ stateDiagram-v2
 
 ---
 
-## 🧠 8. Key Learnings
+## 🧠 9. Key Learnings
 
 - 📦 Docker packages applications into reusable **images**.
 - 🔒 Containers give **isolated** application environments.
@@ -250,11 +334,12 @@ stateDiagram-v2
 - ⚡ Build cache **speeds up** image builds.
 - 💾 Volumes **persist** data beyond container lifetimes.
 - 🔗 Docker networks let containers **talk to each other**.
+- 📡 `ping` checks reachability; `curl` checks that the **service** works.
 - ♻️ Containers are replaceable; **data should be stored persistently**.
 
 ---
 
-## 🚀 9. Progress & Roadmap
+## 🚀 10. Progress & Roadmap
 
 ### ✅ Completed
 
@@ -268,11 +353,12 @@ stateDiagram-v2
 - [x] Named volumes and persistence
 - [x] User-defined networking
 - [x] Basic connectivity testing
+- [x] HTTP communication between containers
+- [x] Custom Python backend container
 
 ### 🔜 Next Up
 
-- [ ] HTTP communication between containers
-- [ ] Docker Compose
+- [ ] Docker Compose 👈 next
 - [ ] Environment variables and configuration
 - [ ] Container logs and troubleshooting
 - [ ] Docker image optimization
