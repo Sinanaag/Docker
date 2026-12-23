@@ -28,8 +28,9 @@
 7. [Docker Networking](#-6-docker-networking)
 8. [Container-to-Container HTTP](#-7-container-to-container-http)
 9. [Container Management](#-8-basic-container-management)
-10. [Key Learnings](#-9-key-learnings)
-11. [Progress & Roadmap](#-10-progress--roadmap)
+10. [Command Cheat Sheet](#-9-docker-command-cheat-sheet)
+11. [Key Learnings](#-10-key-learnings)
+12. [Progress & Roadmap](#-11-progress--roadmap)
 
 ---
 
@@ -325,7 +326,87 @@ stateDiagram-v2
 
 ---
 
-## 🧠 9. Key Learnings
+## 📋 9. Docker Command Cheat Sheet
+
+Basic commands in one place. ✅ = used in my labs · 🆕 = still to practise
+
+### 📦 Images
+
+| Command | What it does | |
+|---|---|:-:|
+| `docker build -t mywebsite:v1 .` | Build an image from a Dockerfile | ✅ |
+| `docker pull nginx` | Download an image | 🆕 |
+| `docker images` | List images on my computer | 🆕 |
+| `docker history nginx` | Show the layers of an image | 🆕 |
+| `docker rmi mywebsite:v1` | Delete an image | 🆕 |
+
+### 🏃 Containers
+
+| Command | What it does | |
+|---|---|:-:|
+| `docker run -d --name web1 -p 8080:80 nginx` | Create and start a container | ✅ |
+| `docker ps` | List running containers | ✅ |
+| `docker ps -a` | List all containers, including stopped ones | 🆕 |
+| `docker stop web1` | Stop a container | ✅ |
+| `docker start web1` | Start a stopped container | ✅ |
+| `docker restart web1` | Stop and start again | 🆕 |
+| `docker rm web1` | Delete a stopped container | ✅ |
+| `docker rm -f web1` | Force-delete a running container | 🆕 |
+
+### 🔍 Look Inside a Container
+
+| Command | What it does | |
+|---|---|:-:|
+| `docker logs web1` | Show container output | 🆕 |
+| `docker logs -f web1` | Follow the output live (`Ctrl+C` to exit) | 🆕 |
+| `docker exec -it web1 bash` | Open a shell in a running container | 🆕 |
+| `docker inspect web1` | Show full details as JSON | 🆕 |
+| `docker stats` | Show live CPU and memory use | 🆕 |
+
+### 💾 Volumes
+
+| Command | What it does | |
+|---|---|:-:|
+| `docker volume create mydata` | Create a volume | ✅ |
+| `docker volume ls` | List volumes | 🆕 |
+| `docker volume inspect mydata` | Show volume details | 🆕 |
+| `docker volume rm mydata` | Delete a volume **and its data** | 🆕 |
+
+### 🔗 Networks
+
+| Command | What it does | |
+|---|---|:-:|
+| `docker network create labnet` | Create a network | ✅ |
+| `docker network inspect labnet` | Show network details | ✅ |
+| `docker network ls` | List networks | 🆕 |
+| `docker network rm labnet` | Delete a network | 🆕 |
+
+### 🧹 Info & Cleanup
+
+| Command | What it does | |
+|---|---|:-:|
+| `docker --version` | Show the Docker version | 🆕 |
+| `docker system df` | Show disk space used by Docker | 🆕 |
+| `docker container prune` | Delete **all** stopped containers | 🆕 |
+| `docker image prune` | Delete untagged, unused images | 🆕 |
+
+> ⚠️ `rm`, `rmi` and `prune` delete things permanently. Check with `docker ps -a` first.
+
+### 🚩 Common `docker run` Options
+
+| Option | Meaning |
+|---|---|
+| `-d` | Run in the background |
+| `-it` | Interactive terminal |
+| `--name web1` | Give the container a name |
+| `-p 8080:80` | Map a host port to a container port |
+| `-v mydata:/data` | Mount a volume |
+| `--network labnet` | Connect to a network |
+| `--rm` | Delete the container when it exits |
+
+---
+
+## 🧠 10. Key Learnings
 
 - 📦 Docker packages applications into reusable **images**.
 - 🔒 Containers give **isolated** application environments.
@@ -339,7 +420,7 @@ stateDiagram-v2
 
 ---
 
-## 🚀 10. Progress & Roadmap
+## 🚀 11. Progress & Roadmap
 
 ### ✅ Completed
 
